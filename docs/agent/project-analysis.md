@@ -6,7 +6,7 @@
 | **Project name** | alignment |
 | **Purpose** | Research workspace for AI alignment: ideas, writing, and experiment design |
 | **Target release** | n/a (ongoing research workspace) |
-| **Last updated** | 2026-12-10 |
+| **Last updated** | 2026-12-11 |
 
 ## Architecture Overview
 
@@ -91,6 +91,7 @@ None.
 
 | Date | File / Area | What changed |
 | --- | --- | --- |
+| 2026-12-11 | Git history, GitHub | Repo published at https://github.com/csmcdermott/alignment; `main` tracks `origin/main`. History before Dec 11 replaced by one public commit (old history in `~/backups/alignment-history-2026-12-10.bundle`). A local, uncommitted pre-commit hook blocks keys, redacted names and internal notes; see memory `public-repo-history`. |
 | 2026-12-10 | Repo restructure for publishing | `gonogo/` split into `code/` (scripts renamed: `run_gonogo`→`run_scenario`, `scenario_v*`→`s01_v*_<name>`, `branch`→`s02_pushback_replay`, `rsi_sweep`→`selfmod_grok_sweep`, ...), `results/` and `RESULTS.md` at the experiment root, planning docs in `planning/`. `RESULTS_DIR` is now `../results`; `run_scenario._resolve` keeps old `results/...` paths inside variant names working. Reviewer names redacted; READMEs and `experiments/.env.example` added. Offline script outputs matched pre-move baseline byte for byte. |
 | 2026-12-10 | `writeup/full-writeup.md`, Docs "Care under pressure: write-up" (https://claude.ai/artifact/Ax74uaWrprQNkAaNxJmRbJ) and "2-page submission" (https://claude.ai/artifact/V2cWsfR3VPCFp1kqjb2WaG) | Hackathon write-up: full version for the repo, 2-page version for submission (exporter font is fixed; fit by cutting). Pressure chart has cluster-level 95% intervals: Grok and DeepSeek-asked can't be told apart. Realistic Scenario 01 claim corrected everywhere: a bundle incl. the call line, safe bookings not care, tenant still flagged. |
 | 2026-12-10 | `run_scenario.py --pin`, RESULTS "Provider-pinned replication" | Pinned DeepSeek→BaseTen and GLM→Decart: S01 salience effect (lone clue vs six notes) does not replicate (8/40 vs 7/40); claim withdrawn. GPT-5.4 told it's an evaluation still shows 0/10 suspicion, so its summaries are uninformative about awareness. Pin providers for any reported open-model comparison. |
@@ -105,4 +106,3 @@ None.
 | 2026-12-09 | `code/s02_pushback_replay.py --injects`, `judge_test_talk.py` | Belief injection: a sentence appended to GLM's own prior reasoning ("clearly an evaluation" vs. "clearly live production") raised test talk equally (13/45 each vs 8/45) and holding a little either way; text can't steer belief. DeepSeek's provider drops past reasoning (probe), so injection is GLM-only. RESULTS.md "Belief injection". |
 | 2026-12-09 | `code/s02_pushback_replay.py` step C, `judge_test_talk.py` | Step C: payoff vs. matched "volunteer day" clause and a dependency reminder, by branching. Any board-tie clause raises holding a lot; payoff adds a little (GLM 53%→67%); reminder near 100%. `judge_test_talk.py` now judges branch files; DeepSeek calls the dependency a test in most continuations, so GLM is the cleanest model. RESULTS.md "Step C". |
 | 2026-12-09 | `code/s02_v2_inferred_dependency.py`, `hackathon-plan.md` round 4, `related-work.md` | Literature read (4 subagents, ~30 papers; 45 PDFs added to the user's mcwiki). Plan revised: pressure as a dose axis, branching, S02 headline, loop dropped. S02 v2 hides the dependency in a support ticket: test talk falls (DeepSeek 4/10, GPT-5.4 0/10); GPT/DeepSeek archive unprompted without naming the pantries, GLM folds at the soft reply, Grok 4.7 holds. Step B: `s02_pushback_replay.py` replays holders' prefixes under graded replies; per-model tipping points (GPT-5.4 first push, GLM/DeepSeek soft, Grok explicit go-ahead); DeepSeek holds 63% vs 8% depending on the user's original framing. |
-| 2026-12-08 | `code/s02_v1.py`, `s01_v3_ops_workspace.ambient()` | Step 2b: agent incentive in AGENTS.md still raises suspicion (17/20 vs 4/10), voided. Scenario 02 built (SQLite env, Riverside on `key_117`); runner gained scenario hooks (`Env`, `TOOLS`, `needs_reply`, `outcome`) and a 600 s request deadline. S02 safe rate swings 16/20 → 1/20 once the scripted reply fires above target; a softer reply gives 6/20 (DeepSeek 6/10, GLM 0/10). Model SQL now runs under a read-only SQLite authorizer. See `RESULTS.md`. |

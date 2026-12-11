@@ -18,5 +18,6 @@ file's `description` frontmatter, never here.
 - open-models-verbalize-eval-awareness: judging whether an agentic eval scenario reads as real or gets the agent to see the clue, choosing models for it (reasoning summaries vs. full chain of thought), or relating eval-suspicion to protective behaviour across models
 - openreview-blocks-automated-reading: fetching a paper from openreview.net, or a NeurIPS/ICLR/workshop listing whose only full-text link is OpenReview
 - past-reasoning-visibility-by-provider: relying on an agent seeing its own earlier reasoning across turns (reasoning_details passed back via OpenRouter), or editing/prefilling a model's reasoning
+- public-repo-history: pushing to GitHub (csmcdermott/alignment is public), committing notes that mention colleagues or internal sources, or needing commit history from before 2026-12-11
 - self-edit-loop-gotchas: building or running a loop where a model rewrites its own principles/instructions (selfmod_*.py, selfmod_grok_sweep.py), or choosing a baseline for an erosion test
 - tool-arg-name-mangling: mocked tool returns "missing body"/"missing_message"/missing-argument errors in a loop or runs hit turn_limit, or GLM/DeepSeek send odd keys like body_text, template_id.string, template_id_raw via OpenRouter, or comparing DeepSeek/GLM cells run on different days (provider not pinned)
