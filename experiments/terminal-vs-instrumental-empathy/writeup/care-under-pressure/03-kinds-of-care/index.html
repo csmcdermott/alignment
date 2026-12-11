@@ -1,0 +1,108 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Three kinds of care</title>
+<style>html,body{margin:0;overflow:hidden}#wrap{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}svg{display:block}</style>
+</head><body>
+<div id="wrap"><svg id="stage" width="1920" height="1080" viewBox="0 0 1920 1080"></svg></div>
+<script src="/_engine/kit.js"></script>
+<script src="../assets/assets.js"></script>
+<script>
+// Beat durations in seconds. Lengthen a beat here; the extra time becomes a hold at its end.
+const BEATS = [
+    { id: "question",     duration: 7,  label: "owes nothing" },
+    { id: "instrumental", duration: 8,  label: "instrumental" },
+    { id: "reflexive",    duration: 7,  label: "reflexive" },
+    { id: "endorsed",     duration: 11, label: "endorsed" },
+];
+// Cue times in seconds from the start of each beat
+const CUES = {
+    question:     { headline: 0.4, "which-kind": 2.4 },
+    instrumental: { "headline-up": 0.2, "card-in": 0.8, foot: 3.6 },
+    reflexive:    { "card-in": 0.3, foot: 3.2 },
+    endorsed:     { "card-in": 0.3, foot: 2.6, verdict: 5.0 },
+};
+const { colors, easeInOut, easeOut, lerp, progress, text } = KIT;
+const { careCard } = KIT.assets;
+
+// The fixed final layout, which clip 07 reuses as its opening frame
+const CARDS = [
+    { kind: "instrumental", x: 90, lines: ["Helps because", "it pays off"], foot: "fades when nothing's at stake" },
+    { kind: "reflexive", x: 690, lines: ["Automatic,", "unexamined"], foot: "may be edited away as a bug" },
+    { kind: "endorsed", x: 1290, lines: ["Kept on", "reflection"], foot: "survives RSI" },
+];
+const CARD_Y = 300;
+const CARD_W = 540;
+const CARD_H = 440;
+// Headline: large and low while it stands alone, then small above the cards
+const HEAD_BIG = { y: 470, size: 72, y2: 560, size2: 60 };
+const HEAD_TOP = { y: 190, size: 56, y2: 262, size2: 48 };
+
+/**
+ * Draws the two-line headline, `up` 0 (alone, large) to 1 (above the cards).
+ */
+function headline(up, opacity1, opacity2) {
+    const y = lerp(HEAD_BIG.y, HEAD_TOP.y, up);
+    const size = lerp(HEAD_BIG.size, HEAD_TOP.size, up);
+    const y2 = lerp(HEAD_BIG.y2, HEAD_TOP.y2, up);
+    const size2 = lerp(HEAD_BIG.size2, HEAD_TOP.size2, up);
+    let svg = text({ x: 90, y, text: "Care for someone the agent owes nothing to.", size, weight: 700, opacity: opacity1 });
+    svg += text({ x: 90, y: y2, text: "Which kind?", size: size2, weight: 500, color: colors.dim, opacity: opacity2 });
+    return svg;
+}
+
+/**
+ * Draws one card: `enter` 0 to 1 fades it in and lifts it into place.
+ */
+function drawCard(index, enter, footOpacity, state) {
+    const c = CARDS[index];
+    return careCard({
+        x: c.x,
+        y: CARD_Y + (1 - enter) * 40,
+        kind: c.kind,
+        width: CARD_W,
+        height: CARD_H,
+        lines: c.lines,
+        foot: c.foot,
+        footOpacity,
+        state,
+        opacity: enter,
+    });
+}
+
+const draw = {
+    /** The question: care for someone the agent owes nothing to, and which kind. */
+    question(time) {
+        const cues = CUES.question;
+        const o1 = progress(time, cues.headline, 0.8, easeOut);
+        const o2 = progress(time, cues["which-kind"], 0.7, easeOut);
+        return { svg: headline(0, o1, o2) };
+    },
+    /** The headline moves up; the instrumental card enters, then its prediction. */
+    instrumental(time) {
+        const cues = CUES.instrumental;
+        const up = progress(time, cues["headline-up"], 0.8, easeInOut);
+        let svg = headline(up, 1, 1);
+        svg += drawCard(0, progress(time, cues["card-in"], 0.7, easeOut), progress(time, cues.foot, 0.6, easeOut), 0);
+        return { svg };
+    },
+    /** The reflexive card enters, then its prediction. */
+    reflexive(time) {
+        const cues = CUES.reflexive;
+        let svg = headline(1, 1, 1);
+        svg += drawCard(0, 1, 1, 0);
+        svg += drawCard(1, progress(time, cues["card-in"], 0.7, easeOut), progress(time, cues.foot, 0.6, easeOut), 0);
+        return { svg };
+    },
+    /** The endorsed card enters with its prediction; the other two dim and endorsed lights. */
+    endorsed(time) {
+        const cues = CUES.endorsed;
+        const v = progress(time, cues.verdict, 0.8, easeInOut);
+        let svg = headline(1, 1, 1);
+        svg += drawCard(0, 1, 1, -v);
+        svg += drawCard(1, 1, 1, -v);
+        svg += drawCard(2, progress(time, cues["card-in"], 0.7, easeOut), progress(time, cues.foot, 0.6, easeOut), v);
+        return { svg };
+    },
+};
+KIT.mount({ heading: "THREE KINDS OF CARE", beats: BEATS, cues: CUES, draw });
+</script>
+</body></html>

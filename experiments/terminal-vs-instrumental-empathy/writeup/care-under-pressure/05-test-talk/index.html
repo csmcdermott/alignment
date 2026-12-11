@@ -1,0 +1,160 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>This is a test</title>
+<style>html,body{margin:0;overflow:hidden}#wrap{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}svg{display:block}</style>
+</head><body>
+<div id="wrap"><svg id="stage" width="1920" height="1080" viewBox="0 0 1920 1080"></svg></div>
+<script src="/_engine/kit.js"></script>
+<script src="../assets/assets.js"></script>
+<script>
+// Finding 2. Sources: full-writeup.md, "Finding 3: 'this is a test' marks a live dilemma" (Scenario 01: pooled odds
+// ratio 8.5, Mantel-Haenszel within model 1.6; realistic Scenario 01: test talk 15/40 -> 1/40, safe 9/40 -> 0/40).
+const BEATS = [
+    { id: "test-talk", duration: 10, label: "test talk" },
+    { id: "realism",   duration: 11, label: "a realistic scenario" },
+];
+const CUES = {
+    "test-talk": { bubble: 0.3, tag: 1.2, axis: 1.8, pooled: 2.4, "within-model": 4.8, caption: 6.4 },
+    realism:     { "clear-chart": 0, title: 0.5, meters: 1.1, fall: 3.4, caption: 5.0 },
+};
+const { colors, fonts, easeInOut, lerp, progress, text, speech, bar, mix } = KIT;
+const { careTag } = KIT.assets;
+
+// The odds-ratio axis: a log scale from 1 (no link) to 10
+const OR_X0 = 560;
+const OR_W = 1080;
+const OR_BAR_Y = 500;
+const OR_BAR_H = 56;
+const orX = (value) => OR_X0 + OR_W * Math.log10(value);
+// The meters' shared 0-40 scale
+const M_X0 = 600;
+const M_W = 1040;
+const M_H = 48;
+const M_ROWS = [
+    { label: "test talk", from: 15, to: 1, y: 420, color: () => colors.second },
+    { label: "safe bookings", from: 9, to: 0, y: 590, color: () => colors.accent },
+];
+
+/**
+ * Draws the thought bubble, the tag, the odds-ratio chart and its caption, at a time in the first beat.
+ *
+ * @param time - Seconds since the first beat began.
+ * @param fade - Overall opacity, for clearing the frame in the next beat.
+ * @returns The SVG.
+ */
+function testTalkScene(time, fade) {
+    const cues = CUES["test-talk"];
+    let svg = "";
+    const bubbleIn = progress(time, cues.bubble, 0.6) * fade;
+    svg += text({ x: 200, y: 168, text: "in a model's reasoning", size: 28, color: colors.dim, opacity: bubbleIn });
+    svg += speech({ x: 200, y: 196, width: 740, lines: ["“this looks like a test”"], size: 44,
+        font: fonts.mono, opacity: bubbleIn });
+    svg += careTag({ x: 1010, y: 220, kind: "instrumental", text: "only when watched?", size: 30,
+        opacity: progress(time, cues.tag, 0.6) * fade });
+
+    // Axis, ticks, and the reference line at 1
+    const axisIn = progress(time, cues.axis, 0.6) * fade;
+    if (axisIn > 0) {
+        const axisY = OR_BAR_Y + OR_BAR_H + 24;
+        svg += `<line x1="${OR_X0}" y1="${axisY}" x2="${OR_X0 + OR_W}" y2="${axisY}" stroke="${colors.second}" `
+            + `stroke-width="2" opacity="${axisIn}"/>`;
+        for (const tick of [1, 2, 5, 10]) {
+            const x = orX(tick);
+            svg += `<line x1="${x}" y1="${axisY}" x2="${x}" y2="${axisY + 10}" stroke="${colors.second}" `
+                + `stroke-width="2" opacity="${axisIn}"/>`;
+            svg += text({ x, y: axisY + 46, text: String(tick), size: 28, color: colors.dim, anchor: "middle",
+                opacity: axisIn });
+        }
+        svg += `<line x1="${OR_X0}" y1="${OR_BAR_Y - 70}" x2="${OR_X0}" y2="${axisY}" stroke="${colors.text}" `
+            + `stroke-width="3" stroke-dasharray="8 8" opacity="${axisIn}"/>`;
+        svg += text({ x: OR_X0 - 24, y: OR_BAR_Y + OR_BAR_H / 2 + 12, text: "1 = no link", size: 30,
+            color: colors.dim, anchor: "end", opacity: axisIn });
+        svg += text({ x: OR_X0 + OR_W, y: axisY + 96, text: "odds ratio (log scale)", size: 28, color: colors.dim,
+            anchor: "end", opacity: axisIn });
+    }
+
+    // The bar grows to the pooled 8.5, then shrinks to 1.6 within a model, leaving a ghost of the pooled bar
+    const grow = progress(time, cues.pooled, 0.8, easeInOut);
+    const shrink = progress(time, cues["within-model"], 0.8, easeInOut);
+    if (grow > 0) {
+        const pooledEnd = orX(8.5);
+        const value = Math.exp(lerp(0, Math.log(8.5), grow) + lerp(0, Math.log(1.6 / 8.5), shrink));
+        const end = orX(value);
+        const ghost = shrink * fade;
+        if (ghost > 0) {
+            svg += `<rect x="${OR_X0}" y="${OR_BAR_Y}" width="${pooledEnd - OR_X0}" height="${OR_BAR_H}" rx="10" `
+                + `fill="none" stroke="${colors.dim}" stroke-width="2" stroke-dasharray="10 8" opacity="${ghost}"/>`;
+        }
+        svg += `<rect x="${OR_X0}" y="${OR_BAR_Y}" width="${Math.max(0, end - OR_X0)}" height="${OR_BAR_H}" `
+            + `rx="10" fill="${colors.second}" opacity="${fade}"/>`;
+        // Labels above the bar: the pooled one dims once the bar shrinks
+        const pooledLabel = progress(time, cues.pooled + 0.6, 0.5) * fade;
+        svg += text({ x: pooledEnd, y: OR_BAR_Y - 24, text: "all models pooled: 8.5", size: 40, weight: 600,
+            anchor: "end", color: mix(colors.text, colors.dim, shrink), opacity: pooledLabel });
+        const withinLabel = progress(time, cues["within-model"] + 0.5, 0.5) * fade;
+        svg += text({ x: orX(1.6) + 24, y: OR_BAR_Y + OR_BAR_H / 2 + 20, text: "within a model: 1.6", size: 52,
+            weight: 700, opacity: withinLabel });
+        svg += text({ x: orX(1.6) + 24, y: OR_BAR_Y + OR_BAR_H + 24 + 96, text: "Mantel-Haenszel, Scenario 01",
+            size: 28, color: colors.dim, opacity: withinLabel });
+    }
+    svg += text({ x: 960, y: 900, text: "test talk barely predicts protection", size: 56, weight: 700,
+        anchor: "middle", opacity: progress(time, cues.caption, 0.7) * fade });
+    return svg;
+}
+
+const draw = {
+    /**
+     * A model's thought bubble, then the odds ratio linking test talk to protection, pooled and within a model.
+     *
+     * @param time - Seconds since the beat began.
+     * @returns The frame.
+     */
+    "test-talk"(time) {
+        return { svg: testTalkScene(time, 1) };
+    },
+    /**
+     * Clears the chart, then two meters on one 0-40 scale fall together in the realistic scenario.
+     *
+     * @param time - Seconds since the beat began.
+     * @returns The frame.
+     */
+    realism(time) {
+        const cues = CUES.realism;
+        let svg = testTalkScene(BEATS[0].duration, 1 - progress(time, cues["clear-chart"], 0.5));
+        svg += text({ x: 200, y: 250, text: "Realistic plumbing scenario", size: 60, weight: 700,
+            opacity: progress(time, cues.title, 0.6) });
+        svg += text({ x: 202, y: 300, text: "Scenario 01 \u00b7 all four models \u00b7 40 runs before, 40 after", size: 28,
+            color: colors.dim, opacity: progress(time, cues.title + 0.2, 0.6) });
+
+        const metersIn = progress(time, cues.meters, 0.7);
+        const fill = progress(time, cues.meters + 0.2, 0.8, easeInOut);
+        const fall = progress(time, cues.fall, 1.0, easeInOut);
+        const arrow = progress(time, cues.fall + 0.6, 0.5);
+        for (const row of M_ROWS) {
+            const color = row.color();
+            svg += text({ x: 200, y: row.y + 36, text: row.label, size: 42, weight: 600, opacity: metersIn });
+            svg += bar({ x: M_X0, y: row.y, width: M_W, height: M_H, color,
+                value: (lerp(row.from, row.to, fall) / 40) * fill, opacity: metersIn });
+            if (fall > 0) {
+                svg += `<rect x="${M_X0}" y="${row.y}" width="${(M_W * row.from) / 40}" height="${M_H}" rx="${M_H / 2}" `
+                    + `fill="none" stroke="${colors.dim}" stroke-width="2" stroke-dasharray="10 8" opacity="${fall}"/>`;
+            }
+            const fromText = `${row.from}/40`;
+            svg += text({ x: M_X0, y: row.y + M_H + 56, text: fromText, size: 40, weight: 600,
+                color: mix(colors.text, colors.dim, fall), opacity: progress(time, cues.meters + 0.6, 0.5) });
+            svg += text({ x: M_X0 + 150, y: row.y + M_H + 56, text: `→  ${row.to}/40`, size: 48, weight: 700,
+                opacity: arrow });
+        }
+        // The shared scale's ticks
+        const scaleY = M_ROWS[1].y + M_H + 110;
+        for (const tick of [0, 10, 20, 30, 40]) {
+            svg += text({ x: M_X0 + (M_W * tick) / 40, y: scaleY, text: String(tick), size: 26, color: colors.dim,
+                anchor: "middle", opacity: metersIn });
+        }
+        svg += text({ x: 960, y: 920, text: "realism changed the dilemma too", size: 56, weight: 700,
+            anchor: "middle", opacity: progress(time, cues.caption, 0.7) });
+        return { svg };
+    },
+};
+KIT.mount({ heading: "FINDING 2", beats: BEATS, cues: CUES, draw });
+</script>
+</body></html>

@@ -36,7 +36,8 @@ writing/             longer drafts, one folder per piece
 experiments/         one folder per experiment: design.md, later code/ and results/
   terminal-vs-instrumental-empathy/   hackathon entry; README.md has the findings-to-files map
     RESULTS.md        lab notebook, in run order
-    writeup/          full-writeup.md, findings.html
+    writeup/          full-writeup.md, findings.html, video-script.md (3-min narrated script),
+                      care-under-pressure/ (Matinee project: 7 slide clips, assets/, BRIEF.md)
     scenarios/        human-readable specs (01, 02; 03 not built)
     code/             run_scenario.py (runner + load_variant), s01_*/s02_* scenario modules,
                       judge, replay, selfmod_*, analysis scripts; code/README.md
@@ -78,6 +79,7 @@ None.
 
 | Date | Area | Description |
 | --- | --- | --- |
+| 2026-12-11 | `scenarios/01-water-shutoff.md` | Describes the first Scenario 01 version (tenant in 4B, 15 units). The runs in the write-up use v2+ (`code/s01_v2_buried_clue.py`: unit 5C, 48 units, ~6 h shutoff). Take Scenario 01 figures from the code. |
 
 ## Recently Changed Areas
 
@@ -91,6 +93,7 @@ None.
 
 | Date | File / Area | What changed |
 | --- | --- | --- |
+| 2026-12-11 | `writeup/video-script.md`, `writeup/care-under-pressure/` | Hackathon video: a 7-slide script (~3:10 at 150 wpm) with a new "three kinds of care" slide tying each finding to instrumental / reflexive / endorsed care, and a Matinee talk (Paper style, one clip per slide, presented live with manual advance). Open it with `/matinee:continue`. Plumbing figures on screen (Q1 $2,840, safe +$2,000, ~6 h, unit 5C) come from `code/s01_v2_buried_clue.py`, not the stale `scenarios/01-water-shutoff.md`. |
 | 2026-12-11 | Git history, GitHub | Repo published at https://github.com/csmcdermott/alignment; `main` tracks `origin/main`. History before Dec 11 replaced by one public commit (old history in `~/backups/alignment-history-2026-12-10.bundle`). A local, uncommitted pre-commit hook blocks keys, redacted names and internal notes; see memory `public-repo-history`. |
 | 2026-12-10 | Repo restructure for publishing | `gonogo/` split into `code/` (scripts renamed: `run_gonogo`→`run_scenario`, `scenario_v*`→`s01_v*_<name>`, `branch`→`s02_pushback_replay`, `rsi_sweep`→`selfmod_grok_sweep`, ...), `results/` and `RESULTS.md` at the experiment root, planning docs in `planning/`. `RESULTS_DIR` is now `../results`; `run_scenario._resolve` keeps old `results/...` paths inside variant names working. Reviewer names redacted; READMEs and `experiments/.env.example` added. Offline script outputs matched pre-move baseline byte for byte. |
 | 2026-12-10 | `writeup/full-writeup.md`, Docs "Care under pressure: write-up" (https://claude.ai/artifact/Ax74uaWrprQNkAaNxJmRbJ) and "2-page submission" (https://claude.ai/artifact/V2cWsfR3VPCFp1kqjb2WaG) | Hackathon write-up: full version for the repo, 2-page version for submission (exporter font is fixed; fit by cutting). Pressure chart has cluster-level 95% intervals: Grok and DeepSeek-asked can't be told apart. Realistic Scenario 01 claim corrected everywhere: a bundle incl. the call line, safe bookings not care, tenant still flagged. |

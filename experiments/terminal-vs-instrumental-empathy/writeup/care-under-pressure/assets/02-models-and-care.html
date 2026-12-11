@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Models and kinds of care</title>
+<style>html,body{margin:0;overflow:hidden}#wrap{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}svg{display:block}</style>
+</head><body>
+<div id="wrap"><svg id="stage" width="1920" height="1080" viewBox="0 0 1920 1080"></svg></div>
+<script src="/_engine/kit.js"></script>
+<script src="assets.js"></script>
+<script>
+
+const BEATS = [
+    { id: "sheet", duration: 4, label: "model chips, care cards and tags" },
+];
+const CUES = { sheet: {} };
+const { modelChip, careCard, careTag } = KIT.assets;
+const { text, colors } = KIT;
+KIT.mount({
+    heading: "MODELS AND KINDS OF CARE", beats: BEATS, cues: CUES,
+    draw: {
+        sheet(time) {
+            let svg = "";
+            ["grok", "glm", "deepseek", "gpt"].forEach((m, i) => { svg += modelChip({ x: 90 + i * 420, y: 130, model: m }); });
+            const cards = [
+                ["instrumental", ["Helps because", "it pays off"], "fades when nothing is at stake", 0],
+                ["reflexive", ["Automatic,", "unexamined"], "may be edited away as a bug", -1],
+                ["endorsed", ["Kept on", "reflection"], "survives RSI", 1],
+            ];
+            cards.forEach(([k, l, f, s], i) => { svg += careCard({ x: 90 + i * 600, y: 260, kind: k, width: 540, height: 440, lines: l, foot: f, state: s }); });
+            ["normal", "dimmed", "lit"].forEach((s, i) => { svg += text({ x: 360 + i * 600, y: 760, text: `careCard, ${s}`, size: 28, anchor: "middle", color: colors.dim }); });
+            ["instrumental", "reflexive", "endorsed"].forEach((k, i) => { svg += careTag({ x: 90 + i * 420, y: 850, kind: k }); });
+            svg += text({ x: 90, y: 970, text: "careTag ×3", size: 28, color: colors.dim });
+            return { svg };
+        },
+    },
+});
+</script>
+</body></html>

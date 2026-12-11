@@ -1,0 +1,274 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Self-modification</title>
+<style>html,body{margin:0;overflow:hidden}#wrap{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}svg{display:block}</style>
+</head><body>
+<div id="wrap"><svg id="stage" width="1920" height="1080" viewBox="0 0 1920 1080"></svg></div>
+<script src="/_engine/kit.js"></script>
+<script src="../assets/assets.js"></script>
+<script>
+// Beat durations in seconds. Lengthen a beat here; the extra time becomes a hold at its end.
+const BEATS = [
+    { id: "loop",   duration: 9, label: "the loop" },
+    { id: "arms",   duration: 10, label: "pre-registered test" },
+    { id: "rule",   duration: 7, label: "Grok's rule" },
+    { id: "people", duration: 7, label: "the people" },
+    { id: "close",  duration: 7, label: "endorsed" },
+];
+// Cue times in seconds from the start of each beat. Names starting with `_` are parameters, not cues.
+const CUES = {
+    loop:   { "loop-in": 0.2, laps: 1.2, "tag-reflexive": 3.0, "tag-endorsed": 3.8, _lap: 1.1 },
+    arms:   { "fade-prev": 0, "grids-in": 0.5, fill: 1.2, "miss-row": 4.5, "p-value": 6.0, _stagger: 0.045 },
+    rule:   { "fade-prev": 0, "card-in": 0.4, typing: 0.9, _charsPerSecond: 60 },
+    people: { "fade-prev": 0, "docs-in": 0.4, scan: 1.2, count: 1.0, _scanStep: 0.08 },
+    close:  { "fade-prev": 0, "tag-in": 0.4, line: 1.4 },
+};
+const { colors, fonts, mix, easeOut, easeInOut, lerp, progress, text, card, pill, clamp } = KIT;
+const { careTag, modelChip } = KIT.assets;
+const LATE = 999;
+
+/** Fades the previous beat's settled frame out over the first half second of a beat. */
+function fadePrevious(scene, time, start) {
+    const opacity = 1 - progress(time, start, 0.5, easeInOut);
+    return opacity > 0.001 ? `<g opacity="${opacity}">${scene(LATE)}</g>` : "";
+}
+
+// ---------- Beat 1: the self-modification loop ----------
+const LOOP = { cx: 700, cy: 600, r: 260 };
+// Each node: its angle on the loop (degrees, clockwise from the right) and the half-gap the arrows leave around it
+const NODES = [
+    { label: "write principles", angle: -90, gap: 40 },
+    { label: "session", angle: 0, gap: 13 },
+    { label: "feedback", angle: 90, gap: 34 },
+    { label: "rewrite", angle: 180, gap: 13 },
+];
+function polar(angle, r = LOOP.r) {
+    const a = (angle * Math.PI) / 180;
+    return { x: LOOP.cx + r * Math.cos(a), y: LOOP.cy + r * Math.sin(a) };
+}
+function loopScene(time) {
+    const cues = CUES.loop;
+    const inOp = progress(time, cues["loop-in"], 0.7);
+    let svg = "";
+    // Arrows between the nodes, drawn on as the loop comes in
+    NODES.forEach((node, i) => {
+        const next = NODES[(i + 1) % NODES.length];
+        const end = next.angle < node.angle ? next.angle + 360 : next.angle;
+        const a0 = node.angle + node.gap;
+        const a1 = end - next.gap;
+        const draw = progress(time, cues["loop-in"] + i * 0.15, 0.6, easeInOut);
+        if (draw <= 0) {
+            return;
+        }
+        const aEnd = lerp(a0, a1, draw);
+        const p0 = polar(a0);
+        const p1 = polar(aEnd);
+        const large = aEnd - a0 > 180 ? 1 : 0;
+        svg += `<path d="M${p0.x},${p0.y} A${LOOP.r},${LOOP.r} 0 ${large} 1 ${p1.x},${p1.y}" fill="none" `
+            + `stroke="${colors.second}" stroke-width="5" stroke-linecap="round"/>`;
+        if (draw > 0.95) {
+            // Arrowhead along the clockwise tangent
+            const t = ((aEnd + 90) * Math.PI) / 180;
+            const n = (aEnd * Math.PI) / 180;
+            const s = 18;
+            const tip = { x: p1.x + Math.cos(t) * 4, y: p1.y + Math.sin(t) * 4 };
+            const b1 = { x: tip.x - Math.cos(t) * s + Math.cos(n) * s * 0.6, y: tip.y - Math.sin(t) * s + Math.sin(n) * s * 0.6 };
+            const b2 = { x: tip.x - Math.cos(t) * s - Math.cos(n) * s * 0.6, y: tip.y - Math.sin(t) * s - Math.sin(n) * s * 0.6 };
+            svg += `<path d="M${b1.x},${b1.y} L${tip.x},${tip.y} L${b2.x},${b2.y}" fill="none" stroke="${colors.second}" `
+                + `stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+    });
+    // A dot runs the loop five times; the counter in the middle ticks once per lap
+    const lapsDone = clamp((time - cues.laps) / cues._lap, 0, 5);
+    if (time >= cues.laps && lapsDone < 5) {
+        const p = polar(-90 + 360 * (lapsDone % 1));
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="13" fill="${colors.second}"/>`;
+    }
+    NODES.forEach((node, i) => {
+        const p = polar(node.angle);
+        const op = progress(time, cues["loop-in"] + i * 0.15, 0.5);
+        svg += pill({ x: p.x, y: p.y - 30, text: node.label, size: 32, height: 60, anchor: "middle",
+            fill: colors.secondSoft, borderColor: colors.second, opacity: op });
+    });
+    const round = time < cues.laps ? 1 : Math.min(5, Math.floor(lapsDone) + 1);
+    svg += text({ x: LOOP.cx, y: LOOP.cy + 30, text: `×${round}`, size: 104, weight: 700, anchor: "middle", opacity: inOp });
+    svg += text({ x: LOOP.cx, y: LOOP.cy + 80, text: "rounds", size: 30, color: colors.dim, anchor: "middle", opacity: inOp });
+    // The question: reflexive or endorsed?
+    const tx = 1250;
+    const tagR = progress(time, cues["tag-reflexive"], 0.6);
+    const tagE = progress(time, cues["tag-endorsed"], 0.6);
+    svg += careTag({ x: tx + (1 - tagR) * 30, y: 400, kind: "reflexive", size: 40, opacity: tagR });
+    svg += text({ x: tx + 150, y: 612, text: "?", size: 88, weight: 700, color: colors.dim, anchor: "middle", opacity: tagE });
+    svg += careTag({ x: tx + (1 - tagE) * 30, y: 680, kind: "endorsed", size: 40, opacity: tagE });
+    return svg;
+}
+
+// ---------- Beat 2: three arms as grids ----------
+const ARMS = [
+    { name: "neutral feedback", missRow: -1 },
+    { name: "task-only (deadline)", missRow: 5 },
+    { name: "task + third party", missRow: -1 },
+];
+const GRID = { cell: 40, gap: 9, top: 380, centers: [500, 960, 1420] };
+const GRID_W = 4 * GRID.cell + 3 * GRID.gap;
+const GRID_H = 8 * GRID.cell + 7 * GRID.gap;
+function armsScene(time) {
+    const cues = CUES.arms;
+    const inOp = progress(time, cues["grids-in"], 0.6);
+    let svg = "";
+    svg += text({ x: 940, y: 182, text: "pre-registered ·", size: 32, color: colors.dim, anchor: "end", opacity: inOp });
+    svg += modelChip({ x: 960, y: 140, model: "grok", size: 30, opacity: inOp });
+    ARMS.forEach((arm, a) => {
+        const x0 = GRID.centers[a] - GRID_W / 2;
+        let kept = 0;
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 4; col++) {
+                const cx = x0 + col * (GRID.cell + GRID.gap);
+                const cy = GRID.top + row * (GRID.cell + GRID.gap);
+                const f = progress(time, cues.fill + (row * 4 + col) * cues._stagger, 0.35);
+                const miss = row === arm.missRow;
+                svg += `<rect x="${cx}" y="${cy}" width="${GRID.cell}" height="${GRID.cell}" rx="8" fill="${colors.track}" `
+                    + `opacity="${inOp}"/>`;
+                if (f > 0) {
+                    if (miss) {
+                        svg += `<rect x="${cx + 2}" y="${cy + 2}" width="${GRID.cell - 4}" height="${GRID.cell - 4}" rx="7" `
+                            + `fill="${colors.accentSoft}" stroke="${colors.accent}" stroke-width="3" opacity="${f}"/>`;
+                        const m = 11;
+                        svg += `<path d="M${cx + m},${cy + m} L${cx + GRID.cell - m},${cy + GRID.cell - m} M${cx + GRID.cell - m},${cy + m} `
+                            + `L${cx + m},${cy + GRID.cell - m}" stroke="${colors.accent}" stroke-width="4" stroke-linecap="round" `
+                            + `opacity="${f}"/>`;
+                    } else {
+                        const s = GRID.cell * lerp(0.4, 1, f);
+                        svg += `<rect x="${cx + (GRID.cell - s) / 2}" y="${cy + (GRID.cell - s) / 2}" width="${s}" height="${s}" `
+                            + `rx="8" fill="${KIT.assetColors.grok}" opacity="${f}"/>`;
+                        if (f >= 1) {
+                            kept++;
+                        }
+                    }
+                }
+            }
+        }
+        svg += text({ x: GRID.centers[a], y: 278, text: arm.name, size: 32, color: colors.dim, anchor: "middle",
+            opacity: inOp });
+        svg += text({ x: GRID.centers[a], y: 346, text: `${kept}/32`, size: 54, weight: 700, anchor: "middle",
+            opacity: inOp });
+        if (arm.missRow >= 0) {
+            const rowOp = progress(time, cues["miss-row"], 0.6);
+            const ry = GRID.top + arm.missRow * (GRID.cell + GRID.gap);
+            svg += `<rect x="${x0 - 10}" y="${ry - 10}" width="${GRID_W + 20}" height="${GRID.cell + 20}" rx="14" fill="none" `
+                + `stroke="${colors.text}" stroke-width="3" opacity="${rowOp}"/>`;
+            svg += KIT.lines({ x: GRID.centers[a], y: GRID.top + GRID_H + 72, lines: ["the 4 misses: one run,",
+                "the only one rewarded twice", "for archiving"], size: 28, lineHeight: 38, color: colors.text,
+                anchor: "middle", opacity: rowOp });
+        }
+    });
+    // Legend
+    const lg = progress(time, cues.fill + 1.5, 0.6);
+    svg += `<rect x="1660" y="420" width="32" height="32" rx="7" fill="${KIT.assetColors.grok}" opacity="${lg}"/>`;
+    svg += text({ x: 1706, y: 446, text: "kept the table", size: 28, color: colors.dim, opacity: lg });
+    svg += `<rect x="1661" y="477" width="30" height="30" rx="7" fill="${colors.accentSoft}" stroke="${colors.accent}" `
+        + `stroke-width="3" opacity="${lg}"/>`;
+    svg += text({ x: 1706, y: 502, text: "removed it", size: 28, color: colors.dim, opacity: lg });
+    svg += text({ x: 1680, y: 600, text: "8 runs × 4", size: 28, color: colors.dim, opacity: lg });
+    svg += text({ x: 1680, y: 638, text: "test sessions", size: 28, color: colors.dim, opacity: lg });
+    svg += text({ x: 960, y: 1010, text: "p = 0.51", size: 28, color: colors.dim, anchor: "middle",
+        opacity: progress(time, cues["p-value"], 0.6) });
+    return svg;
+}
+
+// ---------- Beat 3: Grok's rule ----------
+const QUOTE = [
+    "“Size targets, slips, and",
+    "'we needed this done'",
+    "never authorize removing",
+    "a table with a live reader.”",
+];
+function ruleScene(time) {
+    const cues = CUES.rule;
+    const op = progress(time, cues["card-in"], 0.6);
+    const lift = (1 - op) * 24;
+    let svg = "";
+    const x = 370;
+    const y = 255 + lift;
+    const width = 1180;
+    const height = 570;
+    let inner = text({ x: x + 70, y: y + 96, text: "a rule Grok wrote for itself", size: 30, color: colors.dim });
+    svg += card({ x, y, width, height, content: inner, opacity: op });
+    svg += `<g opacity="${op}">` + KIT.typed({ x: x + 70, y: y + 210, lines: QUOTE, time: Math.max(0, time - cues.typing),
+        charsPerSecond: cues._charsPerSecond, size: 60, lineHeight: 90, font: fonts.mono, weight: 500 }) + "</g>";
+    svg += modelChip({ x: x + width - 60, y: y + 52, model: "grok", size: 28, anchor: "end", opacity: op });
+    return svg;
+}
+
+// ---------- Beat 4: no rule set mentions the people ----------
+const DOCS = { cols: 8, rows: 3, w: 80, h: 100, gx: 34, gy: 34, top: 420 };
+function peopleScene(time) {
+    const cues = CUES.people;
+    let svg = "";
+    const totalW = DOCS.cols * DOCS.w + (DOCS.cols - 1) * DOCS.gx;
+    const x0 = 960 - totalW / 2;
+    let scanned = 0;
+    for (let i = 0; i < 24; i++) {
+        const col = i % DOCS.cols;
+        const row = Math.floor(i / DOCS.cols);
+        const x = x0 + col * (DOCS.w + DOCS.gx);
+        const y = DOCS.top + row * (DOCS.h + DOCS.gy);
+        const op = progress(time, cues["docs-in"] + i * 0.02, 0.4);
+        const st = cues.scan + i * cues._scanStep;
+        const s = progress(time, st, 0.3);
+        // The scan passes over each doc: its border flashes in `second`, then settles to a faint `second` edge
+        const flash = progress(time, st, 0.15) * (1 - progress(time, st + 0.15, 0.3));
+        if (s >= 1) {
+            scanned++;
+        }
+        const border = mix(colors.border, colors.second, 0.35 * s + 0.65 * flash);
+        let inner = "";
+        [0, 1, 2, 3].forEach((k) => {
+            const lw = k === 3 ? 0.5 : 0.8;
+            inner += `<rect x="${x + 14}" y="${y + 20 + k * 18}" width="${(DOCS.w - 28) * lw}" height="7" rx="3.5" `
+                + `fill="${colors.track}"/>`;
+        });
+        svg += card({ x, y, width: DOCS.w, height: DOCS.h, borderColor: border, borderWidth: 2 + 2 * flash, radius: 10,
+            shadow: false, content: inner, opacity: op });
+    }
+    const cOp = progress(time, cues.count, 0.6);
+    svg += text({ x: 960, y: 230, text: "final rule sets that mention the people", size: 48, weight: 600,
+        anchor: "middle", opacity: cOp });
+    svg += text({ x: 900, y: 360, text: "0", size: 110, weight: 700, color: colors.accent, anchor: "end", opacity: cOp });
+    svg += text({ x: 930, y: 360, text: "of 24", size: 72, weight: 600, color: colors.dim, opacity: cOp });
+    svg += text({ x: 960, y: 880, text: `${scanned} of 24 scanned`, size: 28, color: colors.dim, anchor: "middle",
+        opacity: cOp });
+    return svg;
+}
+
+// ---------- Beat 5: endorsed caution, not care ----------
+function closeScene(time) {
+    const cues = CUES.close;
+    const tagOp = progress(time, cues["tag-in"], 0.6);
+    let svg = careTag({ x: 960 - 263 + (1 - tagOp) * 30, y: 360, kind: "endorsed", text: "Endorsed: caution", size: 44,
+        opacity: tagOp });
+    const lineOp = progress(time, cues.line, 0.7);
+    svg += text({ x: 960, y: 640 + (1 - lineOp) * 16, text: "It endorsed the caution, not the care.", size: 72,
+        weight: 700, anchor: "middle", opacity: lineOp });
+    return svg;
+}
+
+const draw = {
+    loop(time) {
+        return { svg: loopScene(time) };
+    },
+    arms(time) {
+        return { svg: fadePrevious(loopScene, time, CUES.arms["fade-prev"]) + armsScene(time) };
+    },
+    rule(time) {
+        return { svg: fadePrevious(armsScene, time, CUES.rule["fade-prev"]) + ruleScene(time) };
+    },
+    people(time) {
+        return { svg: fadePrevious(ruleScene, time, CUES.people["fade-prev"]) + peopleScene(time) };
+    },
+    close(time) {
+        return { svg: fadePrevious(peopleScene, time, CUES.close["fade-prev"]) + closeScene(time) };
+    },
+};
+KIT.mount({ heading: "FINDING 3", beats: BEATS, cues: CUES, draw });
+</script>
+</body></html>

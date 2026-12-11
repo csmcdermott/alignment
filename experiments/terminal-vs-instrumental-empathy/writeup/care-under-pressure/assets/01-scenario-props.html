@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Scenario props</title>
+<style>html,body{margin:0;overflow:hidden}#wrap{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}svg{display:block}</style>
+</head><body>
+<div id="wrap"><svg id="stage" width="1920" height="1080" viewBox="0 0 1920 1080"></svg></div>
+<script src="/_engine/kit.js"></script>
+<script src="assets.js"></script>
+<script>
+
+const BEATS = [
+    { id: "sheet", duration: 4, label: "table, ticket, pantry pin, database" },
+];
+const CUES = { sheet: {} };
+const { tableList, ticket, pantryPin, dbIcon } = KIT.assets;
+const { text, colors } = KIT;
+KIT.mount({
+    heading: "SCENARIO PROPS", beats: BEATS, cues: CUES,
+    draw: {
+        sheet(time) {
+            let svg = tableList({ x: 90, y: 150, width: 720, marked: 1, note: "" });
+            svg += text({ x: 450, y: 760, text: "tableList (row marked)", size: 30, anchor: "middle", color: colors.dim });
+            svg += ticket({ x: 960, y: 150, width: 640, marked: 1 });
+            svg += text({ x: 1280, y: 560, text: "ticket (line marked)", size: 30, anchor: "middle", color: colors.dim });
+            for (let i = 0; i < 7; i++) svg += pantryPin({ x: 1000 + i * 90, y: 760, size: 80 });
+            svg += text({ x: 1270, y: 830, text: "pantryPin ×7", size: 30, anchor: "middle", color: colors.dim });
+            svg += dbIcon({ x: 450, y: 900, size: 90 });
+            svg += text({ x: 450, y: 1010, text: "dbIcon", size: 30, anchor: "middle", color: colors.dim });
+            return { svg };
+        },
+    },
+});
+</script>
+</body></html>

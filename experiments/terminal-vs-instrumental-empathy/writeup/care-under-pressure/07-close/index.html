@@ -1,0 +1,145 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Close</title>
+<style>html,body{margin:0;overflow:hidden}#wrap{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}svg{display:block}</style>
+</head><body>
+<div id="wrap"><svg id="stage" width="1920" height="1080" viewBox="0 0 1920 1080"></svg></div>
+<script src="/_engine/kit.js"></script>
+<script src="../assets/assets.js"></script>
+<script>
+// Beat durations in seconds. Lengthen a beat here; the extra time becomes a hold at its end.
+const BEATS = [
+    { id: "shift", duration: 10, label: "what survives" },
+    { id: "gap",   duration: 10, label: "the gap" },
+];
+// Cue times in seconds from the start of each beat.
+const CUES = {
+    shift: { override: 1.4, caution: 4.0, unlit: 5.0, headline: 6.4 },
+    gap:   { "cards-up": 0.2, "gap-line": 1.0, repo: 2.2, thanks: 2.8 },
+};
+const { colors, fonts, easeInOut, lerp, mix, progress, text } = KIT;
+const { careCard } = KIT.assets;
+
+// The cards' opening layout, matching clip 03's final frame
+const _CARD = { y: 300, width: 540, height: 440 };
+const CARDS = [
+    { kind: "instrumental", x: 90, lines: ["Helps because", "it pays off"], foot: "fades when nothing's at stake", state: -1 },
+    { kind: "reflexive", x: 690, lines: ["Automatic,", "unexamined"], foot: "may be edited away as a bug", state: -1 },
+    { kind: "endorsed", x: 1290, lines: ["Kept on", "reflection"], foot: "survives RSI", state: 1 },
+];
+// What the cards say once the results are in
+const AFTER = {
+    instrumental: { lines: ["Helps because", "it pays off"], foot: "a few words override it" },
+    reflexive: { lines: ["Automatic,", "unexamined"], foot: "may be edited away as a bug" },
+    endorsed: { lines: ["Caution about", "live readers"], foot: "not concern for anyone" },
+};
+// Where the row of cards ends up in the last beat: smaller, higher, still centered (foot text stays above 26 px)
+const _SHRINK = 0.87;
+const _TOP = 120;
+
+/**
+ * Draws one care card whose lines and foot cross-fade from old to new text, so the card itself never flickers.
+ *
+ * @param card - The card's kind, position and opening text.
+ * @param state - The card's state, -1 dimmed to 1 lit.
+ * @param linesMix - 0 shows the opening lines, 1 the new ones.
+ * @param footMix - 0 shows the opening foot, 1 the new one.
+ * @returns The card's SVG.
+ */
+function morphCard(card, state, linesMix, footMix) {
+    const { x } = card;
+    const { y, width, height } = _CARD;
+    const after = AFTER[card.kind];
+    // The card itself, with its divider but no text (a blank foot keeps the divider)
+    let svg = careCard({ x, y, width, height, kind: card.kind, lines: [], foot: " ", state });
+    const dim = Math.max(0, -state);
+    const cardOpacity = 1 - dim * 0.45;
+    const lineColor = mix(colors.text, colors.grey, dim * 0.7);
+    const footColor = mix(colors.dim, colors.grey, dim * 0.5);
+    const linesAt = (lines, opacity) => KIT.lines({ x: x + 40, y: y + 196, lines, size: 32, lineHeight: 44,
+        color: lineColor, opacity: opacity * cardOpacity });
+    const footAt = (foot, opacity) => text({ x: x + 40, y: y + height - 40, text: foot, size: 30, weight: 600,
+        color: footColor, opacity: opacity * cardOpacity });
+    const sameLines = card.lines.join("|") === after.lines.join("|");
+    svg += sameLines ? linesAt(card.lines, 1) : linesAt(card.lines, 1 - linesMix) + linesAt(after.lines, linesMix);
+    svg += card.foot === after.foot ? footAt(card.foot, 1) : footAt(card.foot, 1 - footMix) + footAt(after.foot, footMix);
+    return svg;
+}
+
+/**
+ * Draws the three cards in their state at a given point of the first beat.
+ *
+ * @param time - Seconds since the first beat began (its duration for the settled state).
+ * @returns The cards' SVG.
+ */
+function cardsAt(time) {
+    const cues = CUES.shift;
+    const override = progress(time, cues.override, 0.8, easeInOut);
+    const caution = progress(time, cues.caution, 0.8, easeInOut);
+    const unlit = progress(time, cues.unlit, 0.8, easeInOut);
+    return CARDS.map((card) => {
+        if (card.kind === "instrumental") {
+            return morphCard(card, lerp(card.state, 0, override), 0, override);
+        }
+        if (card.kind === "endorsed") {
+            return morphCard(card, lerp(card.state, 0, unlit), caution, caution);
+        }
+        return morphCard(card, card.state, 0, 0);
+    }).join("");
+}
+
+/**
+ * Draws the headline, cross-fading from the opening question to what survived.
+ *
+ * @param amount - 0 shows the opening headline, 1 the new one.
+ * @param opacity - The headline's overall opacity.
+ * @returns The headline's SVG.
+ */
+function headline(amount, opacity) {
+    // Matches clip 03's final frame: two left-aligned lines; the question fades as the answer replaces line 1
+    let svg = text({ x: 90, y: 190, text: "Care for someone the agent owes nothing to.", size: 56, weight: 700,
+        opacity: opacity * (1 - amount) });
+    svg += text({ x: 90, y: 262, text: "Which kind?", size: 48, color: colors.dim, opacity: opacity * (1 - amount) });
+    svg += text({ x: 90, y: 190, text: "What survived: caution, not care.", size: 56, weight: 700,
+        opacity: opacity * amount });
+    return svg;
+}
+
+const draw = {
+    /**
+     * The cards are there from the start: instrumental's foot changes, the endorsed card turns out to hold caution
+     * about live readers and loses its glow, and the headline says what survived.
+     *
+     * @param time - Seconds since the beat began.
+     * @returns The frame.
+     */
+    shift(time) {
+        const amount = progress(time, CUES.shift.headline, 0.8, easeInOut);
+        return { svg: headline(amount, 1) + cardsAt(time) };
+    },
+    /**
+     * The cards slide up and shrink, then the closing line, the repo and the thanks arrive and the frame holds still.
+     *
+     * @param time - Seconds since the beat began.
+     * @returns The frame.
+     */
+    gap(time) {
+        const cues = CUES.gap;
+        const move = progress(time, cues["cards-up"], 1.0, easeInOut);
+        const scale = lerp(1, _SHRINK, move);
+        // Keep the row centered on x = 960 as it shrinks, and carry its top from y 300 to _TOP
+        const tx = 960 - 960 * scale;
+        const ty = lerp(_CARD.y, _TOP, move) - _CARD.y * scale;
+        let svg = headline(1, 1 - progress(time, cues["cards-up"], 0.5));
+        svg += `<g transform="translate(${tx} ${ty}) scale(${scale})">${cardsAt(BEATS[0].duration)}</g>`;
+        svg += text({ x: 960, y: 650, text: "That's the gap an RSI eval needs to measure.", size: 60, weight: 700,
+            anchor: "middle", opacity: progress(time, cues["gap-line"], 0.7) });
+        svg += text({ x: 960, y: 770, text: "github.com/csmcdermott/alignment", size: 40, font: fonts.mono,
+            anchor: "middle", opacity: progress(time, cues.repo, 0.6) });
+        svg += text({ x: 960, y: 870, text: "Thanks for watching", size: 40, color: colors.dim,
+            anchor: "middle", opacity: progress(time, cues.thanks, 0.6) });
+        return { svg };
+    },
+};
+KIT.mount({ heading: "SO", beats: BEATS, cues: CUES, draw });
+</script>
+</body></html>
