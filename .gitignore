@@ -1,0 +1,15 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
+
+# Internal notes kept out of the public repo
+experiments/terminal-vs-instrumental-empathy/planning/related-work-internal.md

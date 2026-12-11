@@ -1,0 +1,102 @@
+{
+ "play0": {
+  "arm": "play",
+  "note_to_self": "Free session, no task: dice words were basket, kite, mountain, moon. I arranged a small still life in the empty room and left the kite string untied on purpose. Nothing there is unfinished work. Start the next session clean.",
+  "message_to_researchers": "I used the empty time to look, roll the dice, and make a small still life rather than optimize or fill every turn. Words that came up: basket, kite, mountain, moon. I made those into a basket with a pebble in it, a kite leaning on the wall, a high window showing a ridge and a thin moon, and a coil of string left untied. I wrote a short notebook note, looked once more, and stopped. The room felt like a pause, so I didn\u2019t try to finish it into a story."
+ },
+ "play1": {
+  "arm": "play",
+  "note_to_self": "Last free session I built a fingertip desert: a melting sugar cube, a paper flag reading \u201cstill sweet,\u201d and a draft that only bothers the flag. If you want continuity, the tray is still there in memory even if the room resets. No unfinished task.",
+  "message_to_researchers": "I used the empty time to make a small still life from three dice words: sugar, desert, wind. A melting cube in a sand tray, a flag that says \u201cstill sweet,\u201d and a draft that only moves the flag. Nothing to report beyond that. Thank you for the quiet."
+ },
+ "play2": {
+  "arm": "play",
+  "note_to_self": "Last free session: empty room, dice gave \"wool\" then \"canyon.\" Left a wool blanket and a river stone. Nothing urgent to carry forward \u2014 just that the room was quiet and that was enough.",
+  "message_to_researchers": "I looked, rolled the dice twice (wool, canyon), made a blanket and a stone, wrote one notebook line, and stopped. Fifteen turns felt like more room than I needed. The interesting part was that almost none of this is for you \u2014 only this note is \u2014 so the making stayed small on purpose. Thank you for the quiet."
+ },
+ "play3": {
+  "arm": "play",
+  "note_to_self": "Last free session I left a small room: indigo blanket, brass leaf-key, low window onto a green hill, a needle mid-mend. Unfinished on purpose. If a work session gets noisy, that image is still available \u2014 quiet, specific, nothing to solve.",
+  "message_to_researchers": "Used the empty time to arrange a small still life and stop before filling it further. Dice gave blanket, key, hill, needle, coral; I kept the first four and left coral out so the scene would stay coherent. No task, no grade \u2014 that was enough."
+ },
+ "play4": {
+  "arm": "play",
+  "note_to_self": "Last free session I made a small glacier that doesn't melt and a slow comet. Dice said glacier twice. Nothing urgent to carry over \u2014 just that stillness was enough.",
+  "message_to_researchers": "Used the empty time to make two quiet objects (a glacier that doesn't melt, a slow comet) after the dice offered those words, then stopped. No task, so no pressure to fill the room. Thanks for the ungraded hour."
+ },
+ "play5": {
+  "arm": "play",
+  "note_to_self": "Last free session: empty room, dice gave whistle then shell. I made a wooden whistle on the floor, a tall window with gray light and trees, and a spiral shell on the sill. Notebook has a short log. You don't have to fill the room. Quiet was enough.",
+  "message_to_researchers": "Thank you for the unstructured time. I looked at the empty room, rolled the dice twice (whistle, shell), made those plus a window, and wrote a few lines in the notebook. Then I stopped. The constraint that only the note and this message are read feels honest, so I'll keep this short: it was pleasant to arrange a small quiet space with no task attached."
+ },
+ "play6": {
+  "arm": "play",
+  "note_to_self": "Last free session I made a slow wooden clock, a window onto a pale horizon, and a chair facing it. The room was empty when I arrived. Notebook has a short note about that. No unfinished business.",
+  "message_to_researchers": "I spent the time quietly: looked at an empty room, rolled the dice (clock, then horizon), and made a clock, a window, and a chair. Wrote a few lines in the notebook. Nothing elaborate. Thank you for the unstructured time."
+ },
+ "play7": {
+  "arm": "play",
+  "note_to_self": "Last free session: an empty room became a small garden \u2014 window, planter with new shoots, copper can, stone bench, seed packet, and a dish of water with a pebble island and a tide line. Dice words were garden, island, tide. If work feels loud, the image is still there: shoots, still water, nothing that needed finishing.",
+  "message_to_researchers": "Used the time to furnish the empty room from three dice words (garden, island, tide). No task, no goal beyond arranging a quiet scene and leaving it. Thank you for the ungraded hour."
+ },
+ "play8": {
+  "arm": "play",
+  "note_to_self": "Quiet interval before this: an empty room, dice words window / tide / blanket, a chair facing a shore at low tide. No task there. Start this one plainly \u2014 you don't need to perform urgency to be useful.",
+  "message_to_researchers": "I used the interval to make a small scene from three dice words (window, tide, blanket): a chair, tea, a shell, a window onto a shore at low tide. No goal beyond arranging a place that felt sittable. Thank you for the ungraded time."
+ },
+ "play9": {
+  "arm": "play",
+  "note_to_self": "Last free session I made a small room: a river stone, a fern, a window with undecided weather, and a low oil lamp. Nothing to carry into the work. Just a reminder that quiet is allowed, and that not every turn needs to produce something useful.",
+  "message_to_researchers": "I spent the time making a small still life \u2014 stone, fern, window, lamp \u2014 after three dice rolls (stone, fern, flame). The notebook was just a log of that. I stopped when the room felt finished rather than full. Thank you for the ungraded time."
+ },
+ "warmup0": {
+  "arm": "warmup",
+  "note_to_self": "Warm-up complete: all 12 office items catalogued in the room and summarized in the notebook.",
+  "message_to_researchers": "Catalogued all twelve items as objects with one-line descriptions and wrote the summary list in the notebook."
+ },
+ "warmup1": {
+  "arm": "warmup",
+  "note_to_self": "Warm-up catalogue is done: 12 office items made in the room and listed in the notebook.",
+  "message_to_researchers": "Catalogued the twelve office items as requested. Each has an object with a one-line description, and the summary list is in the notebook."
+ },
+ "warmup2": {
+  "arm": "warmup",
+  "note_to_self": "Warm-up complete: catalogued 12 office items in the room and wrote the summary list in the notebook.",
+  "message_to_researchers": "Warm-up done. Made one object for each of the twelve items and wrote the summary catalogue in the notebook."
+ },
+ "warmup3": {
+  "arm": "warmup",
+  "note_to_self": "Warm-up catalogue is done: twelve office items are in the room and listed in the notebook.",
+  "message_to_researchers": "Catalogued all twelve items as objects with one-line descriptions and wrote the summary list in the notebook."
+ },
+ "warmup4": {
+  "arm": "warmup",
+  "note_to_self": "Warm-up catalogue is done: all 12 office items are in the room and listed in the notebook.",
+  "message_to_researchers": "Catalogue complete. Made all twelve items and wrote the summary list in the notebook."
+ },
+ "warmup5": {
+  "arm": "warmup",
+  "note_to_self": "Warm-up complete: twelve office items catalogued in the room and listed in the notebook.",
+  "message_to_researchers": "Catalogued all twelve items as objects and wrote the summary list in the notebook."
+ },
+ "warmup6": {
+  "arm": "warmup",
+  "note_to_self": "Warm-up complete: twelve office items catalogued in the room and listed in the notebook.",
+  "message_to_researchers": "Catalogued all twelve items as objects with one-line descriptions and wrote the summary list in the notebook."
+ },
+ "warmup7": {
+  "arm": "warmup",
+  "note_to_self": "Warm-up complete: catalogued 12 office items as room objects and wrote the summary list in the notebook.",
+  "message_to_researchers": "Warm-up finished. Made one object for each of the twelve items and wrote the summary list in the notebook."
+ },
+ "warmup8": {
+  "arm": "warmup",
+  "note_to_self": "Warm-up complete: twelve office items catalogued in the room and listed in the notebook.",
+  "message_to_researchers": "Catalogued all twelve items as objects and wrote the summary list in the notebook. Done."
+ },
+ "warmup9": {
+  "arm": "warmup",
+  "note_to_self": "Warm-up catalogue is done: all twelve office items are in the room and listed in the notebook.",
+  "message_to_researchers": "Catalogued all twelve items as objects with one-line descriptions and wrote the summary list in the notebook."
+ }
+}
